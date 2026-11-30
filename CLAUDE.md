@@ -42,9 +42,9 @@ constants/key-storage.ts  ← AsyncStorage key constants
 - `constants/theme.ts` – `Colors` palette and `Fonts`; use these for all styling.
 - `libs/export-to-csv.ts` – CSV export utility (uses `papaparse` + `expo-sharing`).
 
-### Activation / Trial System
+### Activation (licence par jeton signé)
 
-`useActivation` hook tracks a 30-day trial (`MAX_VALIDATION_DAY = 30`) stored under `@activation` key. Activation code is `VALID_KEY = "Bizo@2026"`. The store is `stores/activation.store.ts`, service is `services/activation/index.ts`. Screen-level guards check `isValid` from the hook.
+Pas d'essai gratuit : l'app est verrouillée tant qu'aucun jeton valide n'est enregistré. Un jeton Ed25519 (`payload.signature`) lie un identifiant d'appareil (`BZ-XXXX-XXXX`) à une date de fin. L'app contient seulement la clé publique (`constants/license.ts`) ; la clé privée est dérivée à la volée de la phrase secrète du propriétaire (mode admin : appui long sur le titre du tableau de bord ou de l'écran de blocage). Voir `ACTIVATION_DECISIONS.md`. Le blocage est monté une fois dans `app/_layout.tsx` (`components/license-gate.tsx`).
 
 ### Path Alias
 
