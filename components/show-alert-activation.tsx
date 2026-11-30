@@ -1,16 +1,11 @@
 import { CONTACT_INFO } from "@/constants/constants";
 import { Colors } from "@/constants/theme";
-import { useActivation } from "@/hooks/useActivation";
-import React, { useState } from "react";
+import React from "react";
 import { Modal, Text, TouchableOpacity, View } from "react-native";
 
-export default function ShowAlertActivation() {
-  const { showAlert } = useActivation();
+type Props = { daysLeft: number; onClose: () => void };
 
-  const [open, setOpen] = useState<boolean>(showAlert);
-
-  if (!open) return <></>;
-
+export default function ShowAlertActivation({ daysLeft, onClose }: Props) {
   // ---------- MODAL D'EXPIRATION ----------
   return (
     <Modal visible transparent animationType="fade">
@@ -35,7 +30,7 @@ export default function ShowAlertActivation() {
           </Text>
 
           <Text style={{ color: Colors.dark.info, marginBottom: 6 }}>
-            {`L'activation expire bientôt.`}
+            {`L'activation expire bientôt (il reste ${daysLeft} jour(s)).`}
           </Text>
 
           <Text style={{ color: "white", marginBottom: 3 }}>
@@ -54,7 +49,7 @@ export default function ShowAlertActivation() {
 
           <TouchableOpacity
             onPress={() => {
-              setOpen(false);
+              onClose();
             }}
             style={{
               marginTop: 8,

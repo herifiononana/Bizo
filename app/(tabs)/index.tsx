@@ -1,4 +1,4 @@
-import ActivationModal from "@/components/activation-modal";
+import AdminLicenseModal from "@/components/admin-license-modal";
 import CsvButtons from "@/components/csv-button";
 import GlobalDashboard from "@/features/finance/global-dashboard";
 import OtherInfo from "@/features/finance/other-info";
@@ -8,11 +8,19 @@ import AiSuggestionsButton from "@/features/suggestions/ai-suggestions-button";
 import { useFinance } from "@/hooks/finance/useFinance";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
-import React from "react";
-import { ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
+import React, { useState } from "react";
+import {
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 const Dashboard = () => {
   const { selectedReference, setSelectedReference } = useFinance();
+  const [adminOpen, setAdminOpen] = useState(false);
 
   const todayLabel = format(new Date(), "EEEE d MMMM", { locale: fr });
   const todayCapitalized =
@@ -20,7 +28,7 @@ const Dashboard = () => {
 
   return (
     <View style={styles.screen}>
-      <ActivationModal />
+      <AdminLicenseModal visible={adminOpen} onClose={() => setAdminOpen(false)} />
       <StatusBar barStyle="light-content" />
 
       {/* Absolute-positioned action buttons — must stay outside ScrollView */}
@@ -41,7 +49,10 @@ const Dashboard = () => {
       >
         <View style={styles.headerRow}>
           <View>
-            <Text style={styles.title}>Tableau de bord</Text>
+            {/* Appui long : mode admin (émission des jetons d'activation). */}
+            <TouchableOpacity activeOpacity={1} onLongPress={() => setAdminOpen(true)}>
+              <Text style={styles.title}>Tableau de bord</Text>
+            </TouchableOpacity>
             <Text
               style={styles.subtitle}
             >{`Vue d'ensemble · ${todayCapitalized}`}</Text>

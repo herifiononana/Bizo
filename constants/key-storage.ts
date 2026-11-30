@@ -1,7 +1,9 @@
 export const PRODUCTS_KEY = "@products";
 export const SALES_KEY = "@sales";
 export const REFERENCE_KEY = "@references";
-export const ACTIVATION_KEY = "@activation";
+export const DEVICE_ID_KEY = "@device_id";
+export const LICENSE_TOKEN_KEY = "@license_token";
+export const LICENSE_CLOCK_KEY = "@license_clock";
 export const SALES_HISTOTY = "@history";
 export const SUGGESTION_SETTINGS_KEY = "@suggestion_settings";
 export const HISTORY_DELETE_PASSWORD_KEY = "@history_delete_password";
