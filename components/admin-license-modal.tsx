@@ -13,6 +13,7 @@ import React, { useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -41,6 +42,7 @@ export default function AdminLicenseModal({ visible, onClose }: Props) {
   const [step, setStep] = useState<Step>("phrase");
   const [phrase, setPhrase] = useState("");
   const [unlocking, setUnlocking] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [deviceId, setDeviceId] = useState("");
   const [endDate, setEndDate] = useState("");
   const [message, setMessage] = useState("");
@@ -64,9 +66,13 @@ export default function AdminLicenseModal({ visible, onClose }: Props) {
     }
     if (!phrase.trim()) return;
     setError("");
+    Keyboard.dismiss();
+    setProgress(0);
     setUnlocking(true);
     try {
-      const pair = await unlockAdmin(phrase);
+      // Laisse l'écran se redessiner (bouton grisé + message) avant le calcul lourd.
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      const pair = await unlockAdmin(phrase, (p) => setProgress(Math.round(p * 100)));
       if (pair.publicKey !== LICENSE_PUBLIC_KEY) {
         setError("Phrase incorrecte.");
         return;
@@ -153,7 +159,7 @@ export default function AdminLicenseModal({ visible, onClose }: Props) {
                 {unlocking && (
                   <View style={styles.row}>
                     <ActivityIndicator color="#F97316" />
-                    <Text style={styles.hint}>Calcul en cours, quelques secondes…</Text>
+                    <Text style={styles.hint}>Calcul en cours, patientez (jusqu&apos;à 1 minute)… {progress}%</Text>
                   </View>
                 )}
               </>
@@ -315,7 +321,7 @@ const styles = StyleSheet.create({
   },
   quickText: { color: "#B7BFD8", fontWeight: "700", fontSize: 13 },
   row: { flexDirection: "row", alignItems: "center", gap: 9, marginBottom: 9 },
-  hint: { color: "#7A83A2", fontSize: 13 },
+  hint: { color: "#7A83A2", fontSize: 13, flex: 1 },
   message: {
     color: "#F4F6FF",
     fontSize: 13,
