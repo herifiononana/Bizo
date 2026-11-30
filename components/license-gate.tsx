@@ -9,6 +9,7 @@ import { useLicenseStore } from "@/stores/license.store";
 import { readClipboard, shareText, writeClipboard } from "@/services/license/clipboard";
 import React, { useEffect, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
   AppState,
   Modal,
@@ -51,6 +52,7 @@ export default function LicenseGate() {
   const [error, setError] = useState("");
   const [adminOpen, setAdminOpen] = useState(false);
   const [showWarning, setShowWarning] = useState(false);
+  const [activating, setActivating] = useState(false);
   const warned = useRef(false);
 
   useEffect(() => {
@@ -74,17 +76,26 @@ export default function LicenseGate() {
   }, [evaluation]);
 
   const activate = async (text: string) => {
-    const result = await activateWithToken(text);
-    if (result === "ok") {
-      setTokenText("");
-      setError("");
-      return;
+    if (activating) return;
+    setError("");
+    setActivating(true);
+    try {
+      // Laisse l'indicateur s'afficher avant la vérification (instantanée sinon).
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      const result = await activateWithToken(text);
+      if (result === "ok") {
+        setTokenText("");
+        return;
+      }
+      setError(ACTIVATION_MESSAGES[result]);
+    } finally {
+      setActivating(false);
     }
-    setError(ACTIVATION_MESSAGES[result]);
   };
 
   const handlePasteAndActivate = async () => {
     // Presse-papiers refusé (navigateur) : on utilise le texte déjà collé dans le champ.
+    if (activating) return;
     const clip = await readClipboard();
     const text = clip ?? tokenText;
     if (clip === null && !text.trim()) {
@@ -155,11 +166,25 @@ export default function LicenseGate() {
             }}
           />
           {error ? <Text style={styles.error}>{error}</Text> : null}
+          {activating && (
+            <View style={styles.progress}>
+              <ActivityIndicator color="#F97316" />
+              <Text style={styles.progressText}>Vérification du jeton, patientez…</Text>
+            </View>
+          )}
           <View style={styles.row}>
-            <TouchableOpacity style={styles.primary} onPress={handlePasteAndActivate}>
+            <TouchableOpacity
+              style={[styles.primary, activating && styles.disabled]}
+              onPress={handlePasteAndActivate}
+              disabled={activating}
+            >
               <Text style={styles.primaryText}>Coller et activer</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.secondary} onPress={() => activate(tokenText)}>
+            <TouchableOpacity
+              style={[styles.secondary, activating && styles.disabled]}
+              onPress={() => activate(tokenText)}
+              disabled={activating}
+            >
               <Text style={styles.secondaryText}>Activer</Text>
             </TouchableOpacity>
           </View>
@@ -237,6 +262,9 @@ const styles = StyleSheet.create({
     marginBottom: 9,
   },
   error: { color: "#F43F5E", fontSize: 13, marginBottom: 9 },
+  progress: { flexDirection: "row", alignItems: "center", gap: 9, marginBottom: 9 },
+  progressText: { color: "#7A83A2", fontSize: 13, flex: 1 },
+  disabled: { opacity: 0.5 },
   contact: { marginTop: 27, gap: 3 },
   contactTitle: { color: "#B7BFD8", fontWeight: "700", marginBottom: 3 },
   contactText: { color: "#7A83A2", fontSize: 13 },
