@@ -2,8 +2,8 @@ import ConfirmationModal from "@/components/confirmation-modal";
 import { ModalTrigger } from "@/components/modal-trigger";
 import { exportAllDataToCSV } from "@/libs/export-to-csv";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useState } from "react";
-import { Alert, StyleSheet, TouchableOpacity } from "react-native";
+import { useState } from "react";
+import { Alert, StyleSheet, TouchableOpacity, View } from "react-native";
 
 type ExportDataButtonProps = {
   // Bouton d'ouverture personnalisable — par défaut une icône export.
@@ -17,7 +17,7 @@ const DefaultTrigger: ModalTrigger = ({ onPress }) => (
 );
 
 const ExportDataButton = ({ trigger }: ExportDataButtonProps) => {
-  const [confirmVisible, setConfirmVisible] = useState(false);
+  const [confirmVisible, setConfirmVisible] = useState<boolean>(false);
 
   const handleExport = async () => {
     try {
@@ -32,8 +32,10 @@ const ExportDataButton = ({ trigger }: ExportDataButtonProps) => {
   };
 
   return (
-    <>
-      {trigger ? trigger({ onPress: () => setConfirmVisible(true) }) : (
+    <View onClick={(e) => e.stopPropagation()}>
+      {trigger ? (
+        trigger({ onPress: () => setConfirmVisible(true) })
+      ) : (
         <DefaultTrigger onPress={() => setConfirmVisible(true)} />
       )}
 
@@ -46,7 +48,7 @@ const ExportDataButton = ({ trigger }: ExportDataButtonProps) => {
         onConfirm={handleExport}
         onCancel={() => setConfirmVisible(false)}
       />
-    </>
+    </View>
   );
 };
 

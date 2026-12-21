@@ -2,6 +2,8 @@ export interface SellerInfo {
   businessName: string; // société ou marché
   phone: string;
   email?: string;
+  nif?: string;
+  stat?: string;
 }
 
 export type InvoiceFormat = "a4" | "ticket80";

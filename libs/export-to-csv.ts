@@ -1,7 +1,9 @@
 import {
   ARCHIVED_PRODUCTS_KEY,
+  HISTORY_DELETE_PASSWORD_KEY,
   PRODUCTS_KEY,
   REFERENCE_KEY,
+  SALES_HISTORY,
   SALES_KEY,
 } from "@/constants/key-storage";
 import { getData, saveData } from "@/storage";
@@ -13,6 +15,8 @@ const storageKeys = [
   SALES_KEY,
   PRODUCTS_KEY,
   REFERENCE_KEY,
+  SALES_HISTORY,
+  HISTORY_DELETE_PASSWORD_KEY,
   ARCHIVED_PRODUCTS_KEY,
 ];
 
@@ -28,7 +32,7 @@ export const exportAllDataToCSV = async (fileName: string) => {
 
     // ---- 1) trouver toutes les clés possibles ----
     const allKeys = Array.from(
-      new Set(allData.flatMap((obj) => Object.keys(obj)))
+      new Set(allData.flatMap((obj) => Object.keys(obj))),
     );
 
     // ---- 2) uniformiser les objets ----
@@ -86,6 +90,8 @@ export const importAllDataFromCSV = async (uri: string) => {
       [SALES_KEY]: [],
       [PRODUCTS_KEY]: [],
       [REFERENCE_KEY]: [],
+      [SALES_HISTORY]: [],
+      [HISTORY_DELETE_PASSWORD_KEY]: [],
       [ARCHIVED_PRODUCTS_KEY]: [],
     };
 

@@ -1,9 +1,9 @@
-import { SALES_HISTOTY } from "@/constants/key-storage";
+import { SALES_HISTORY } from "@/constants/key-storage";
 import { Sale } from "@/interface/sale/sale";
 import { getData, saveData } from "@/storage";
 
 export const getHistory = async () => {
-  const data = await getData(SALES_HISTOTY);
+  const data = await getData(SALES_HISTORY);
 
   const sales: Sale[] =
     data?.map((s: any) => {
@@ -23,5 +23,5 @@ export const getHistory = async () => {
 };
 
 export const saveHistory = async (data: Sale[]) => {
-  await saveData(SALES_HISTOTY, data);
+  await saveData(SALES_HISTORY, data);
 };

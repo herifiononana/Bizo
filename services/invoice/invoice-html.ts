@@ -9,7 +9,9 @@ const escapeHtml = (value: string) =>
 
 // Séparateur de milliers par espace insécable, sans dépendre d'Intl.
 const formatAr = (value: number) =>
-  `${Math.round(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ")} Ar`;
+  `${Math.round(value)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, " ")} Ar`;
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString("fr-FR", {
@@ -25,6 +27,8 @@ const sellerLines = (invoice: Invoice) =>
   [
     escapeHtml(invoice.seller.phone),
     invoice.seller.email ? escapeHtml(invoice.seller.email) : "",
+    invoice.seller.nif ? `NIF : ${escapeHtml(invoice.seller.nif)}` : "",
+    invoice.seller.stat ? `STAT : ${escapeHtml(invoice.seller.stat)}` : "",
   ].filter(Boolean);
 
 const renderA4 = (invoice: Invoice) => `
@@ -49,7 +53,9 @@ const renderA4 = (invoice: Invoice) => `
   <div class="head">
     <div class="seller">
       <h1>${escapeHtml(invoice.seller.businessName)}</h1>
-      ${sellerLines(invoice).map((l) => `<p>${l}</p>`).join("")}
+      ${sellerLines(invoice)
+        .map((l) => `<p>${l}</p>`)
+        .join("")}
     </div>
     <div class="meta">
       <h2>FACTURE</h2>
@@ -62,7 +68,8 @@ const renderA4 = (invoice: Invoice) => `
     <tr><th>Produit</th><th class="r">Qté</th><th class="r">Prix unitaire</th><th class="r">Total</th></tr>
     ${invoice.lines
       .map(
-        (l) => `<tr><td>${escapeHtml(l.name)}</td><td class="r">${l.quantity}</td><td class="r">${formatAr(l.unitPrice)}</td><td class="r">${formatAr(l.total)}</td></tr>`
+        (l) =>
+          `<tr><td>${escapeHtml(l.name)}</td><td class="r">${l.quantity}</td><td class="r">${formatAr(l.unitPrice)}</td><td class="r">${formatAr(l.total)}</td></tr>`,
       )
       .join("")}
   </table>
@@ -74,7 +81,7 @@ const renderA4 = (invoice: Invoice) => `
 const renderTicket = (invoice: Invoice) => `
 <html><head><meta charset="utf-8" /><style>
   @page { margin: 0; }
-  body { margin: 0; padding: 6px 8px; width: 64mm; font-family: Helvetica, Arial, sans-serif; font-size: 11px; color: #000; }
+  body { margin: 0; padding: 6px 8px; font-family: Helvetica, Arial, sans-serif; font-size: 8px; color: #000; }
   .c { text-align: center; }
   h1 { margin: 0 0 2px; font-size: 14px; }
   p { margin: 1px 0; }
@@ -85,7 +92,9 @@ const renderTicket = (invoice: Invoice) => `
 </style></head><body>
   <div class="c">
     <h1>${escapeHtml(invoice.seller.businessName)}</h1>
-    ${sellerLines(invoice).map((l) => `<p>${l}</p>`).join("")}
+    ${sellerLines(invoice)
+      .map((l) => `<p>${l}</p>`)
+      .join("")}
   </div>
   <hr />
   <p>FACTURE ${escapeHtml(invoice.number)}</p>
@@ -94,7 +103,8 @@ const renderTicket = (invoice: Invoice) => `
   <hr />
   ${invoice.lines
     .map(
-      (l) => `<p class="name">${escapeHtml(l.name)}</p><div class="line"><span>${l.quantity} x ${formatAr(l.unitPrice)}</span><span>${formatAr(l.total)}</span></div>`
+      (l) =>
+        `<p class="name">${escapeHtml(l.name)}</p><div class="line"><span>${l.quantity} x ${formatAr(l.unitPrice)}</span><span>${formatAr(l.total)}</span></div>`,
     )
     .join("")}
   <hr />
@@ -109,16 +119,17 @@ const renderTicket = (invoice: Invoice) => `
 export const renderInvoiceHtml = (
   invoice: Invoice,
   format: InvoiceFormat,
-  preview = false
+  preview = false,
 ) => {
   const html = format === "a4" ? renderA4(invoice) : renderTicket(invoice);
   if (!preview) return html;
 
   const { width } = getPageSize(invoice, format);
-  const padding = format === "a4" ? "body { padding: 51px; box-sizing: border-box; }" : "";
+  const padding =
+    format === "a4" ? "body { padding: 51px; box-sizing: border-box; }" : "";
   return html.replace(
     '<meta charset="utf-8" />',
-    `<meta charset="utf-8" /><meta name="viewport" content="width=${width}, user-scalable=no" /><style>html { background: #fff; } ${padding}</style>`
+    `<meta charset="utf-8" /><meta name="viewport" content="width=${width}, user-scalable=no" /><style>html { background: #fff; } ${padding}</style>`,
   );
 };
 

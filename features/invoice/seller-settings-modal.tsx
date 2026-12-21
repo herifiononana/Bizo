@@ -1,7 +1,8 @@
 import { ModalTrigger } from "@/components/modal-trigger";
 import { useSeller } from "@/hooks/invoice/useSeller";
+import { SellerInfo } from "@/interface/invoice/invoice";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   Alert,
   KeyboardAvoidingView,
@@ -28,16 +29,27 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const SellerSettingsModal = ({ trigger }: SellerSettingsModalProps) => {
   const { seller, updateSeller } = useSeller();
-  const [visible, setVisible] = useState(false);
-  const [businessName, setBusinessName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [error, setError] = useState("");
+  const [visible, setVisible] = useState<boolean>(false);
+  const [error, setError] = useState<string>("");
+
+  const [sellerInfo, SetSellerInfo] = useState<SellerInfo>({
+    businessName: "",
+    phone: "",
+    email: "",
+    nif: "",
+    stat: "",
+  });
+
+  const { businessName, phone, email, nif, stat } = sellerInfo;
 
   const open = () => {
-    setBusinessName(seller?.businessName ?? "");
-    setPhone(seller?.phone ?? "");
-    setEmail(seller?.email ?? "");
+    SetSellerInfo({
+      businessName: seller?.businessName ?? "",
+      phone: seller?.phone ?? "",
+      email: seller?.email ?? "",
+      nif: seller?.nif ?? "",
+      stat: seller?.stat ?? "",
+    });
     setError("");
     setVisible(true);
   };
@@ -48,14 +60,16 @@ const SellerSettingsModal = ({ trigger }: SellerSettingsModalProps) => {
       setError("Le nom et le téléphone sont obligatoires.");
       return;
     }
-    if (email.trim() && !EMAIL_PATTERN.test(email.trim())) {
+    if (email?.trim() && !EMAIL_PATTERN.test(email.trim())) {
       setError("E-mail invalide.");
       return;
     }
     await updateSeller({
       businessName: businessName.trim(),
       phone: phone.trim(),
-      email: email.trim() || undefined,
+      email: email?.trim() || undefined,
+      nif: nif?.trim() || undefined,
+      stat: stat?.trim() || undefined,
     });
     Alert.alert("✅ Succès", "Informations vendeur enregistrées.");
     close();
@@ -65,7 +79,12 @@ const SellerSettingsModal = ({ trigger }: SellerSettingsModalProps) => {
     <>
       {trigger ? trigger({ onPress: open }) : <DefaultTrigger onPress={open} />}
 
-      <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
+      <Modal
+        visible={visible}
+        transparent
+        animationType="fade"
+        onRequestClose={close}
+      >
         <KeyboardAvoidingView
           style={styles.overlay}
           behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -83,7 +102,7 @@ const SellerSettingsModal = ({ trigger }: SellerSettingsModalProps) => {
               placeholderTextColor="#545C7A"
               value={businessName}
               onChangeText={(t) => {
-                setBusinessName(t);
+                SetSellerInfo({ ...sellerInfo, businessName: t });
                 setError("");
               }}
             />
@@ -96,7 +115,11 @@ const SellerSettingsModal = ({ trigger }: SellerSettingsModalProps) => {
               keyboardType="phone-pad"
               value={phone}
               onChangeText={(t) => {
-                setPhone(t);
+                SetSellerInfo({
+                  ...sellerInfo,
+                  phone: t,
+                });
+
                 setError("");
               }}
             />
@@ -110,7 +133,46 @@ const SellerSettingsModal = ({ trigger }: SellerSettingsModalProps) => {
               autoCapitalize="none"
               value={email}
               onChangeText={(t) => {
-                setEmail(t);
+                SetSellerInfo({
+                  ...sellerInfo,
+                  email: t,
+                });
+
+                setError("");
+              }}
+            />
+
+            <Text style={styles.label}>NIF · optionnel</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Ex : 3256879410"
+              placeholderTextColor="#545C7A"
+              keyboardType="phone-pad"
+              autoCapitalize="none"
+              value={nif}
+              onChangeText={(t) => {
+                SetSellerInfo({
+                  ...sellerInfo,
+                  nif: t,
+                });
+
+                setError("");
+              }}
+            />
+
+            <Text style={styles.label}>STAT · optionnel</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Ex : 65488 66 4862 5 16547"
+              placeholderTextColor="#545C7A"
+              keyboardType="phone-pad"
+              value={stat}
+              onChangeText={(t) => {
+                SetSellerInfo({
+                  ...sellerInfo,
+                  stat: t,
+                });
+
                 setError("");
               }}
             />
@@ -182,7 +244,11 @@ const styles = StyleSheet.create({
     marginBottom: 9,
   },
   error: { color: "#F43F5E", fontSize: 13, marginBottom: 6 },
-  actions: { flexDirection: "row", justifyContent: "space-around", marginTop: 6 },
+  actions: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    marginTop: 6,
+  },
   saveButton: {
     backgroundColor: "#F97316",
     paddingVertical: 11,
