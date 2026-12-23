@@ -19,11 +19,12 @@ import { z } from "zod";
 
 const productSchema = z.object({
   name: z.string().min(2, "Le nom du produit est trop court"),
+  keywordSearch: z.string().optional(),
   quantity: z
     .string()
     .refine(
       (val) => !isNaN(Number(val)) && Number(val) >= 0,
-      "Quantité invalide"
+      "Quantité invalide",
     ),
   purchasePrice: z
     .string()
@@ -36,8 +37,9 @@ const productSchema = z.object({
   shelfLifeDays: z
     .string()
     .refine(
-      (val) => val === "" || (Number.isInteger(Number(val)) && Number(val) >= 1),
-      "Nombre de jours invalide"
+      (val) =>
+        val === "" || (Number.isInteger(Number(val)) && Number(val) >= 1),
+      "Nombre de jours invalide",
     )
     .optional(),
 });
@@ -47,18 +49,23 @@ interface AddProductFormProps {
   onCancel: () => void;
 }
 
+type FormData = z.infer<typeof productSchema>;
+
+const DEFAULT_FORM_VALUE: FormData = {
+  name: "",
+  keywordSearch: "",
+  quantity: "",
+  purchasePrice: "",
+  salePrice: "",
+  referenceId: "",
+  shelfLifeDays: "",
+};
+
 const AddProductForm: React.FC<AddProductFormProps> = ({
   onAddProduct,
   onCancel,
 }) => {
-  const [formData, setFormData] = useState({
-    name: "",
-    quantity: "",
-    purchasePrice: "",
-    salePrice: "",
-    referenceId: "",
-    shelfLifeDays: "",
-  });
+  const [formData, setFormData] = useState<FormData>(DEFAULT_FORM_VALUE);
   const { references } = useReferencesStore();
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -88,6 +95,7 @@ const AddProductForm: React.FC<AddProductFormProps> = ({
     const newProduct: Product = {
       id: String(Date.now()),
       name: result.data.name,
+      keywordSearch: result.data.keywordSearch,
       quantity: Number(result.data.quantity),
       purchasePrice: Number(result.data.purchasePrice),
       salePrice: Number(result.data.salePrice),
@@ -102,19 +110,14 @@ const AddProductForm: React.FC<AddProductFormProps> = ({
 
     onAddProduct(newProduct);
     Alert.alert("✅ Succès", "Produit ajouté avec succès !");
-    setFormData({
-      name: "",
-      quantity: "",
-      purchasePrice: "",
-      salePrice: "",
-      referenceId: "",
-      shelfLifeDays: "",
-    });
+    setFormData(DEFAULT_FORM_VALUE);
   };
 
   const margin =
     formData.purchasePrice && formData.salePrice
-      ? (Number(formData.salePrice) - Number(formData.purchasePrice)).toLocaleString()
+      ? (
+          Number(formData.salePrice) - Number(formData.purchasePrice)
+        ).toLocaleString()
       : null;
 
   return (
@@ -148,6 +151,16 @@ const AddProductForm: React.FC<AddProductFormProps> = ({
             onChangeText={(text) => handleChange("name", text)}
           />
           {errors.name && <Text style={styles.errorText}>{errors.name}</Text>}
+
+          {/* catégorie */}
+          <Text style={styles.label}>Mot-clé de recherche/Catégorie</Text>
+          <TextInput
+            style={[styles.input, errors.keywordSearch && styles.errorInput]}
+            placeholder="Ex : Cahier, Sucre…"
+            placeholderTextColor="#545C7A"
+            value={formData.keywordSearch}
+            onChangeText={(text) => handleChange("keywordSearch", text)}
+          />
 
           {/* Quantité + Référence side by side */}
           <View style={styles.row2col}>
@@ -190,13 +203,15 @@ const AddProductForm: React.FC<AddProductFormProps> = ({
               </View>
             ) : null}
           </View>
-
           {/* Prix d'achat + Prix de vente side by side */}
           <View style={styles.row2col}>
             <View style={styles.col2}>
-              <Text style={styles.label}>Prix d'achat (Ar)</Text>
+              <Text style={styles.label}>{`Prix d'achat (Ar)`}</Text>
               <TextInput
-                style={[styles.input, errors.purchasePrice && styles.errorInput]}
+                style={[
+                  styles.input,
+                  errors.purchasePrice && styles.errorInput,
+                ]}
                 placeholder="Ex : 2 500"
                 placeholderTextColor="#545C7A"
                 keyboardType="numeric"
@@ -222,7 +237,6 @@ const AddProductForm: React.FC<AddProductFormProps> = ({
               )}
             </View>
           </View>
-
           {/* Durée de vie */}
           <Text style={styles.label}>Durée de vie (jours) · optionnel</Text>
           <TextInput
@@ -236,17 +250,24 @@ const AddProductForm: React.FC<AddProductFormProps> = ({
           {errors.shelfLifeDays && (
             <Text style={styles.errorText}>{errors.shelfLifeDays}</Text>
           )}
-
           {/* Marge estimée helper */}
           <View style={styles.marginHelper}>
-            <MaterialIcons name="flash-on" size={14} color={margin ? "#2ECC71" : "#545C7A"} />
-            <Text style={[styles.marginHelperText, margin && styles.marginHelperActive]}>
+            <MaterialIcons
+              name="flash-on"
+              size={14}
+              color={margin ? "#2ECC71" : "#545C7A"}
+            />
+            <Text
+              style={[
+                styles.marginHelperText,
+                margin && styles.marginHelperActive,
+              ]}
+            >
               {margin
                 ? `Marge estimée : ${margin} Ar`
                 : "Marge estimée · Saisir les prix"}
             </Text>
           </View>
-
           {/* Actions */}
           <View style={styles.actions}>
             <TouchableOpacity style={styles.cancelBtn} onPress={onCancel}>

@@ -9,7 +9,7 @@ export const useProducts = () => {
   const setIsLoaded = useProductsStore((state) => state.setIsLoaded);
 
   const [loading, setLoading] = useState(
-    () => !useProductsStore.getState().isLoaded
+    () => !useProductsStore.getState().isLoaded,
   );
 
   const loadProducts = async () => {
@@ -36,7 +36,9 @@ export const useProducts = () => {
   };
 
   useEffect(() => {
-    loadProducts();
+    (async () => {
+      loadProducts();
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -30,7 +30,7 @@ export const useFinance = () => {
         archivedProducts,
         sales: filteredSales,
         reference: selectedReference,
-      })
+      }),
     );
   }, [
     sales,
@@ -50,7 +50,7 @@ export const useFinance = () => {
     for (const sale of sales) {
       soldCountMap.set(
         sale.productId,
-        (soldCountMap.get(sale.productId) ?? 0) + sale.quantity
+        (soldCountMap.get(sale.productId) ?? 0) + sale.quantity,
       );
     }
 
@@ -81,7 +81,7 @@ export const useFinance = () => {
         .sort(
           (a, b) =>
             new Date(b.createdAt ?? "").getTime() -
-            new Date(a.createdAt ?? "").getTime()
+            new Date(a.createdAt ?? "").getTime(),
         )
         .slice(0, 5),
 
@@ -90,7 +90,7 @@ export const useFinance = () => {
         .sort(
           (a, b) =>
             new Date(a.createdAt ?? "").getTime() -
-            new Date(b.createdAt ?? "").getTime()
+            new Date(b.createdAt ?? "").getTime(),
         )
         .slice(0, 5),
 
@@ -99,7 +99,7 @@ export const useFinance = () => {
         .sort(
           (a, b) =>
             new Date(a.createdAt ?? "").getTime() -
-            new Date(b.createdAt ?? "").getTime()
+            new Date(b.createdAt ?? "").getTime(),
         ),
     };
   }, [products, sales]);
@@ -107,7 +107,8 @@ export const useFinance = () => {
   useEffect(() => {
     if (!products || !sales) return;
     changeFinanceStatus();
-    setLoading(false);
+
+    (async () => setLoading(false))();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [products, sales, selectedReference]);
 

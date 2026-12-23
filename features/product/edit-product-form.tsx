@@ -1,6 +1,5 @@
 import { CancelButton } from "@/components/cancel-button";
 import { SaveButton } from "@/components/save-button";
-import { Colors } from "@/constants/theme";
 import { useFinance } from "@/hooks/finance/useFinance";
 import { Product } from "@/interface/product/product";
 import { saveProducts, updateLocalProduct } from "@/services/product";
@@ -14,11 +13,12 @@ import { z } from "zod";
 
 const productSchema = z.object({
   name: z.string().min(2, "Le nom du produit est trop court"),
+  keywordSearch: z.string().optional(),
   quantity: z
     .string()
     .refine(
       (val) => !isNaN(Number(val)) && Number(val) >= 0,
-      "Quantité invalide"
+      "Quantité invalide",
     ),
   purchasePrice: z
     .string()
@@ -31,8 +31,9 @@ const productSchema = z.object({
   shelfLifeDays: z
     .string()
     .refine(
-      (val) => val === "" || (Number.isInteger(Number(val)) && Number(val) >= 1),
-      "Nombre de jours invalide"
+      (val) =>
+        val === "" || (Number.isInteger(Number(val)) && Number(val) >= 1),
+      "Nombre de jours invalide",
     )
     .optional(),
 });
@@ -52,6 +53,7 @@ const EditProductForm: React.FC<EditProductFormProps> = ({
 
   const [formData, setFormData] = useState<productDTO>({
     name: product.name,
+    keywordSearch: product.keywordSearch,
     quantity: String(product.quantity),
     purchasePrice: String(product.purchasePrice),
     salePrice: String(product.salePrice ?? ""),
@@ -82,7 +84,7 @@ const EditProductForm: React.FC<EditProductFormProps> = ({
     }
 
     const selectedReference = references?.find(
-      (r) => r.id === result.data.referenceId
+      (r) => r.id === result.data.referenceId,
     )?.id;
 
     // Expiration : repart de maintenant si la durée change ou si du stock est ajouté (réapprovisionnement).
@@ -102,6 +104,7 @@ const EditProductForm: React.FC<EditProductFormProps> = ({
       shelfLifeDays,
       expiryDate,
       name: result.data.name,
+      keywordSearch: result.data.keywordSearch,
       quantity: Number(result.data.quantity),
       purchasePrice: Number(result.data.purchasePrice),
       salePrice: Number(result.data.salePrice),
@@ -112,7 +115,7 @@ const EditProductForm: React.FC<EditProductFormProps> = ({
     try {
       const updatedProducts = await updateLocalProduct(
         products,
-        updatedProduct
+        updatedProduct,
       );
 
       setProducts(updatedProducts);
@@ -140,6 +143,17 @@ const EditProductForm: React.FC<EditProductFormProps> = ({
             onChangeText={(text) => handleChange("name", text)}
           />
           {errors.name && <Text style={styles.errorText}>{errors.name}</Text>}
+        </View>
+
+        <View style={styles.formGroup}>
+          <Text style={styles.label}>Mot-clé de recherche/Catégorie</Text>
+          <TextInput
+            style={[styles.input, errors.keywordSearch && styles.errorInput]}
+            placeholder="Ex : Riz, Sucre..."
+            placeholderTextColor="#8891B3"
+            value={formData.keywordSearch}
+            onChangeText={(text) => handleChange("keywordSearch", text)}
+          />
         </View>
 
         <View style={styles.formGroup}>
@@ -211,9 +225,18 @@ const EditProductForm: React.FC<EditProductFormProps> = ({
                 dropdownIconColor="#B7BFD8"
                 mode="dropdown"
               >
-                <Picker.Item label="Sélectionner une référence..." value="" color="#545C7A" />
+                <Picker.Item
+                  label="Sélectionner une référence..."
+                  value=""
+                  color="#545C7A"
+                />
                 {references.map((ref) => (
-                  <Picker.Item key={ref.id} label={ref.name} value={ref.id} color="#F4F6FF" />
+                  <Picker.Item
+                    key={ref.id}
+                    label={ref.name}
+                    value={ref.id}
+                    color="#F4F6FF"
+                  />
                 ))}
               </Picker>
             </View>

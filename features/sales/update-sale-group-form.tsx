@@ -33,7 +33,11 @@ type NewItemForm = {
   salePrice: string;
 };
 
-const EMPTY_NEW_ITEM: NewItemForm = { productId: "", quantity: "", salePrice: "" };
+const EMPTY_NEW_ITEM: NewItemForm = {
+  productId: "",
+  quantity: "",
+  salePrice: "",
+};
 
 const newItemSchema = z.object({
   quantity: z
@@ -56,12 +60,12 @@ const UpdateSaleGroupForm: React.FC<UpdateSaleGroupFormProps> = ({
       productId: s.productId,
       quantity: String(s.quantity),
       salePrice: String(s.salePrice),
-    }))
+    })),
   );
 
   const [isCredit, setIsCredit] = useState(groupItems[0]?.isCredit ?? false);
   const [clientName, setClientName] = useState(
-    groupItems[0]?.clientName || groupItems[0]?.customerName || ""
+    groupItems[0]?.clientName || groupItems[0]?.customerName || "",
   );
   const [newItemForm, setNewItemForm] = useState<NewItemForm>(EMPTY_NEW_ITEM);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -83,7 +87,9 @@ const UpdateSaleGroupForm: React.FC<UpdateSaleGroupFormProps> = ({
     return product.quantity + (originalQtyByProduct.get(productId) ?? 0);
   };
 
-  const selectedNewProduct = products?.find((p) => p.id === newItemForm.productId);
+  const selectedNewProduct = products?.find(
+    (p) => p.id === newItemForm.productId,
+  );
 
   const grandTotal = cartDrafts.reduce((sum, d) => {
     const qty = Number(d.quantity);
@@ -94,10 +100,10 @@ const UpdateSaleGroupForm: React.FC<UpdateSaleGroupFormProps> = ({
   const updateCartItem = (
     index: number,
     field: keyof EditableCartDraft,
-    value: string
+    value: string,
   ) => {
     setCartDrafts((prev) =>
-      prev.map((d, i) => (i === index ? { ...d, [field]: value } : d))
+      prev.map((d, i) => (i === index ? { ...d, [field]: value } : d)),
     );
     setErrors((prev) => {
       const next = { ...prev };
@@ -126,10 +132,11 @@ const UpdateSaleGroupForm: React.FC<UpdateSaleGroupFormProps> = ({
         const totalQtyForProduct = cartDrafts.reduce(
           (sum, c) =>
             c.productId === d.productId ? sum + Number(c.quantity) : sum,
-          0
+          0,
         );
         if (totalQtyForProduct > availableStock(d.productId)) {
-          newErrors[`cart_quantity_${i}`] = `Stock dispo: ${availableStock(d.productId)}`;
+          newErrors[`cart_quantity_${i}`] =
+            `Stock dispo: ${availableStock(d.productId)}`;
         }
       }
     }
@@ -210,7 +217,8 @@ const UpdateSaleGroupForm: React.FC<UpdateSaleGroupFormProps> = ({
         saleDate,
         isCredit,
         clientName: isCredit ? clientName.trim() : "",
-        customerName: !isCredit && clientName.trim() ? clientName.trim() : undefined,
+        customerName:
+          !isCredit && clientName.trim() ? clientName.trim() : undefined,
         groupId: newGroupId,
         updatedAt: new Date().toISOString(),
       };
@@ -301,10 +309,14 @@ const UpdateSaleGroupForm: React.FC<UpdateSaleGroupFormProps> = ({
                   )}
                 </View>
                 {errors[`cart_quantity_${i}`] && (
-                  <Text style={styles.errorText}>{errors[`cart_quantity_${i}`]}</Text>
+                  <Text style={styles.errorText}>
+                    {errors[`cart_quantity_${i}`]}
+                  </Text>
                 )}
                 {errors[`cart_salePrice_${i}`] && (
-                  <Text style={styles.errorText}>{errors[`cart_salePrice_${i}`]}</Text>
+                  <Text style={styles.errorText}>
+                    {errors[`cart_salePrice_${i}`]}
+                  </Text>
                 )}
               </View>
             );
@@ -330,7 +342,11 @@ const UpdateSaleGroupForm: React.FC<UpdateSaleGroupFormProps> = ({
               style={styles.addProductBtn}
               onPress={() => setShowAddProduct(true)}
             >
-              <MaterialIcons name="add-shopping-cart" size={16} color="#A78BFA" />
+              <MaterialIcons
+                name="add-shopping-cart"
+                size={16}
+                color="#A78BFA"
+              />
               <Text style={styles.addProductBtnText}>Ajouter un produit</Text>
             </TouchableOpacity>
           ) : (
@@ -362,8 +378,9 @@ const UpdateSaleGroupForm: React.FC<UpdateSaleGroupFormProps> = ({
                       {selectedNewProduct.name}
                     </Text>
                     <Text style={styles.selectedSub}>
-                      Dispo {availableStock(selectedNewProduct.id) - newItemCartedQty} ·{" "}
-                      {selectedNewProduct.salePrice?.toLocaleString()} Ar
+                      Dispo{" "}
+                      {availableStock(selectedNewProduct.id) - newItemCartedQty}{" "}
+                      · {selectedNewProduct.salePrice?.toLocaleString()} Ar
                     </Text>
                   </View>
                   <TouchableOpacity
@@ -387,7 +404,9 @@ const UpdateSaleGroupForm: React.FC<UpdateSaleGroupFormProps> = ({
                     onChangeText={setSearch}
                   />
                   {errors.newItem_productId && (
-                    <Text style={styles.errorText}>{errors.newItem_productId}</Text>
+                    <Text style={styles.errorText}>
+                      {errors.newItem_productId}
+                    </Text>
                   )}
                   {search.length > 0 && (
                     <ScrollView
@@ -395,26 +414,34 @@ const UpdateSaleGroupForm: React.FC<UpdateSaleGroupFormProps> = ({
                       keyboardShouldPersistTaps="handled"
                       style={styles.dropdown}
                     >
-                      {(products ?? []).filter((p) =>
-                        p?.name?.toLowerCase().includes(search.toLowerCase())
-                      ).map((item) => (
-                        <TouchableOpacity
-                          key={item.id}
-                          style={styles.dropdownItem}
-                          onPress={() => {
-                            setNewItemForm({
-                              productId: item.id,
-                              quantity: "",
-                              salePrice: String(item.salePrice ?? ""),
-                            });
-                            setSearch("");
-                          }}
-                        >
-                          <Text style={styles.dropdownText}>
-                            {item.name} ({availableStock(item.id)} dispo)
-                          </Text>
-                        </TouchableOpacity>
-                      ))}
+                      {(products ?? [])
+                        .filter(
+                          (p) =>
+                            p?.name
+                              ?.toLowerCase()
+                              .includes(search.toLowerCase()) ||
+                            p?.keywordSearch
+                              ?.toLowerCase()
+                              .includes(search.toLowerCase()),
+                        )
+                        .map((item) => (
+                          <TouchableOpacity
+                            key={item.id}
+                            style={styles.dropdownItem}
+                            onPress={() => {
+                              setNewItemForm({
+                                productId: item.id,
+                                quantity: "",
+                                salePrice: String(item.salePrice ?? ""),
+                              });
+                              setSearch("");
+                            }}
+                          >
+                            <Text style={styles.dropdownText}>
+                              {item.name} ({availableStock(item.id)} dispo)
+                            </Text>
+                          </TouchableOpacity>
+                        ))}
                     </ScrollView>
                   )}
                 </View>
@@ -471,7 +498,9 @@ const UpdateSaleGroupForm: React.FC<UpdateSaleGroupFormProps> = ({
                     onPress={handleAddNewItemToCart}
                   >
                     <MaterialIcons name="add" size={18} color="#fff" />
-                    <Text style={styles.confirmAddBtnText}>Ajouter au panier</Text>
+                    <Text style={styles.confirmAddBtnText}>
+                      Ajouter au panier
+                    </Text>
                   </TouchableOpacity>
                 </>
               )}

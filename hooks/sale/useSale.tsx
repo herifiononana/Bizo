@@ -20,7 +20,7 @@ export const useSale = () => {
   const setIsLoaded = useSalesStore((state) => state.setIsLoaded);
 
   const [loading, setLoading] = useState(
-    () => !useSalesStore.getState().isLoaded
+    () => !useSalesStore.getState().isLoaded,
   );
   const [error, setError] = useState<string | null>(null);
 
@@ -28,8 +28,9 @@ export const useSale = () => {
 
   // O(1) product lookup (produits actifs + archivés) — rebuilt only when they change
   const productMap = useMemo(
-    () => new Map([...(products ?? []), ...archivedProducts].map((p) => [p.id, p])),
-    [products, archivedProducts]
+    () =>
+      new Map([...(products ?? []), ...archivedProducts].map((p) => [p.id, p])),
+    [products, archivedProducts],
   );
 
   const loadSales = async () => {
@@ -57,7 +58,10 @@ export const useSale = () => {
   };
 
   useEffect(() => {
-    loadSales();
+    (async () => {
+      loadSales();
+    })();
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -99,7 +103,7 @@ export const useSale = () => {
         return isSameDay && matchesReference;
       });
     },
-    [sales, productMap]
+    [sales, productMap],
   );
 
   const handleFilterSale = useCallback(
@@ -116,7 +120,11 @@ export const useSale = () => {
         const product = productMap.get(sale.productId);
 
         const nameMatch =
-          product?.name?.toLowerCase().includes(search.toLowerCase()) ?? false;
+          (product?.name?.toLowerCase().includes(search.toLowerCase()) ||
+            product?.keywordSearch
+              ?.toLowerCase()
+              .includes(search.toLowerCase())) ??
+          false;
 
         const clientNameMatch =
           (sale?.clientName ?? sale?.customerName)
@@ -131,7 +139,7 @@ export const useSale = () => {
         const saleDay = new Date(
           saleDate.getFullYear(),
           saleDate.getMonth(),
-          saleDate.getDate()
+          saleDate.getDate(),
         );
 
         let dateMatch = true;
@@ -139,7 +147,7 @@ export const useSale = () => {
           const start = new Date(
             startDate.getFullYear(),
             startDate.getMonth(),
-            startDate.getDate()
+            startDate.getDate(),
           );
           dateMatch = saleDay >= start;
         }
@@ -147,7 +155,7 @@ export const useSale = () => {
           const end = new Date(
             endDate.getFullYear(),
             endDate.getMonth(),
-            endDate.getDate()
+            endDate.getDate(),
           );
           dateMatch = dateMatch && saleDay <= end;
         }
@@ -162,7 +170,7 @@ export const useSale = () => {
         );
       });
     },
-    [sales, productMap]
+    [sales, productMap],
   );
 
   return {

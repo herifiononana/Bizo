@@ -10,14 +10,14 @@ export const useHistory = () => {
   const setIsLoaded = useHistoryStore((state) => state.setIsLoaded);
 
   const [loading, setLoading] = useState(
-    () => !useHistoryStore.getState().isLoaded
+    () => !useHistoryStore.getState().isLoaded,
   );
   const [error, setError] = useState<string | null>(null);
 
   // Combine current sales + historical sales reactively — no AsyncStorage re-read on sales change
   const history = useMemo(
     () => [...(sales ?? []), ...(storedHistory ?? [])],
-    [sales, storedHistory]
+    [sales, storedHistory],
   );
 
   const loadHistory = async () => {
@@ -40,7 +40,9 @@ export const useHistory = () => {
   };
 
   useEffect(() => {
-    loadHistory();
+    (async () => {
+      loadHistory();
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

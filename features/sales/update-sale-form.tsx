@@ -4,11 +4,6 @@ import { saveProducts } from "@/services/product";
 import { saveSales, updateLocalSales } from "@/services/sale";
 import { useProductsStore } from "@/stores/product.store";
 import { useSalesStore } from "@/stores/sales.store";
-import {
-  applyPriceChange,
-  applyQuantityChange,
-  applyTotalChange,
-} from "./sale-amount.helper";
 import { MaterialIcons } from "@expo/vector-icons";
 import React, { useEffect, useState } from "react";
 import {
@@ -24,6 +19,11 @@ import {
   View,
 } from "react-native";
 import { CreateSaleDTO, saleSchema } from "./create-sale.schema";
+import {
+  applyPriceChange,
+  applyQuantityChange,
+  applyTotalChange,
+} from "./sale-amount.helper";
 
 interface CreateSaleProps {
   sale: Sale;
@@ -34,7 +34,9 @@ const UpdateSaleForm: React.FC<CreateSaleProps> = ({ sale, onCancel }) => {
   const { changeFinanceStatus } = useFinance();
   const { products, setProducts } = useProductsStore((state) => state);
   const { sales, setSales } = useSalesStore((state) => state);
-  const [currentProductId, setCurrentProductId] = useState<string>(sale.productId);
+  const [currentProductId, setCurrentProductId] = useState<string>(
+    sale.productId,
+  );
 
   const selectedProduct =
     products && products.find((p) => p.id === currentProductId);
@@ -134,27 +136,34 @@ const UpdateSaleForm: React.FC<CreateSaleProps> = ({ sale, onCancel }) => {
   };
 
   const filteredProducts = products
-    ? products.filter((p) =>
-        p?.name?.toLowerCase().includes(search.toLowerCase())
+    ? products.filter(
+        (p) =>
+          p?.name?.toLowerCase().includes(search.toLowerCase()) ||
+          p?.keywordSearch?.toLowerCase().includes(search.toLowerCase()),
       )
     : [];
 
   useEffect(() => {
-    setFormData({
-      ...formData,
-      totalPrice: String(
-        selectedProduct?.salePrice && formData.quantity
-          ? String(selectedProduct.salePrice * Number(formData.quantity))
-          : ""
-      ),
-      salePrice: String(selectedProduct?.salePrice ?? ""),
-    });
+    const syncSetFormData = async () => {
+      setFormData({
+        ...formData,
+        totalPrice: String(
+          selectedProduct?.salePrice && formData.quantity
+            ? String(selectedProduct.salePrice * Number(formData.quantity))
+            : "",
+        ),
+        salePrice: String(selectedProduct?.salePrice ?? ""),
+      });
+    };
+
+    syncSetFormData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedProduct, currentProductId]);
 
-  const totalDisplay = formData.quantity && formData.salePrice
-    ? `${formData.quantity} × ${formData.salePrice} Ar`
-    : "";
+  const totalDisplay =
+    formData.quantity && formData.salePrice
+      ? `${formData.quantity} × ${formData.salePrice} Ar`
+      : "";
 
   return (
     <KeyboardAvoidingView
@@ -187,7 +196,8 @@ const UpdateSaleForm: React.FC<CreateSaleProps> = ({ sale, onCancel }) => {
               <View style={styles.selectedInfo}>
                 <Text style={styles.selectedName}>{selectedProduct.name}</Text>
                 <Text style={styles.selectedSub}>
-                  Stock {selectedProduct.quantity} · Prix {selectedProduct.salePrice?.toLocaleString()} Ar
+                  Stock {selectedProduct.quantity} · Prix{" "}
+                  {selectedProduct.salePrice?.toLocaleString()} Ar
                 </Text>
               </View>
               <TouchableOpacity
@@ -275,7 +285,9 @@ const UpdateSaleForm: React.FC<CreateSaleProps> = ({ sale, onCancel }) => {
           <Text style={styles.label}>
             {"Total (Ar)"}
             {totalDisplay ? (
-              <Text style={styles.totalFormulaInline}>{" · " + totalDisplay}</Text>
+              <Text style={styles.totalFormulaInline}>
+                {" · " + totalDisplay}
+              </Text>
             ) : null}
           </Text>
           <TextInput

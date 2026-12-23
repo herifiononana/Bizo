@@ -2,9 +2,13 @@ import { OTHER_REFERENCE } from "@/constants/constants";
 import AddProductButton from "@/features/product/add-product-button";
 import DeleteSelectedProductsBar from "@/features/product/delete-selected-products-bar";
 import ProductListItem from "@/features/product/product-list-item";
-import { getEmptyListMessage, matchesStockFilter, StockFilter } from "@/features/product/stock-filter.helper";
 import ProductSelectionHeader from "@/features/product/product-selection-header";
 import SkeletonProduct from "@/features/product/skeleton-product";
+import {
+  getEmptyListMessage,
+  matchesStockFilter,
+  StockFilter,
+} from "@/features/product/stock-filter.helper";
 import ReferenceFilter from "@/features/reference/reference-filter";
 import { useProducts } from "@/hooks/product/useProduct";
 import { useProductSelection } from "@/hooks/product/useProductSelection";
@@ -46,26 +50,31 @@ const ProductsScreen: React.FC = () => {
 
   const totalCount = allProducts.length;
   const lowStockCount = allProducts.filter(
-    (p) => p.quantity > 0 && p.quantity <= 3
+    (p) => p.quantity > 0 && p.quantity <= 3,
   ).length;
   const outOfStockCount = allProducts.filter((p) => p.quantity === 0).length;
 
   const totalStockValue = allProducts.reduce(
     (acc, p) => acc + p.quantity * p.purchasePrice,
-    0
+    0,
   );
   const stockValueDisplay =
     totalStockValue >= 1_000_000
       ? (totalStockValue / 1_000_000).toFixed(1) + "M"
       : totalStockValue >= 1_000
-      ? (totalStockValue / 1_000).toFixed(1) + "k"
-      : totalStockValue.toFixed(0);
+        ? (totalStockValue / 1_000).toFixed(1) + "k"
+        : totalStockValue.toFixed(0);
 
   const filteredProducts = useMemo(() => {
     if (!products) return [];
     const s = search.toLowerCase();
     return products.filter((p) => {
-      if (s && !p.name.toLowerCase().includes(s)) return false;
+      if (
+        s &&
+        !p.name.toLowerCase().includes(s) &&
+        !p.keywordSearch?.toLocaleLowerCase().includes(s)
+      )
+        return false;
       if (selectedReference) {
         if (selectedReference === OTHER_REFERENCE) {
           if (p.referenceId) return false;
@@ -105,7 +114,8 @@ const ProductsScreen: React.FC = () => {
           <View>
             <Text style={styles.title}>Produits</Text>
             <Text style={styles.subtitle}>
-              {totalCount} article{totalCount !== 1 ? "s" : ""} · {stockValueDisplay} Ar en stock
+              {totalCount} article{totalCount !== 1 ? "s" : ""} ·{" "}
+              {stockValueDisplay} Ar en stock
             </Text>
           </View>
         </View>
@@ -123,7 +133,7 @@ const ProductsScreen: React.FC = () => {
           placeholder="Rechercher un produit…"
           placeholderTextColor="#545C7A"
           style={styles.searchInput}
-          value={search}
+          value={search || ""}
           onChangeText={setSearch}
         />
         {!isSelecting && (
@@ -202,7 +212,9 @@ const ProductsScreen: React.FC = () => {
           loading ? "skeleton-" + index : item.id.toString()
         }
         renderItem={({ item }) =>
-          loading ? <SkeletonProduct /> : (
+          loading ? (
+            <SkeletonProduct />
+          ) : (
             <ProductListItem
               item={item}
               isSelecting={isSelecting}

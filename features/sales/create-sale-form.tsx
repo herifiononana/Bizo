@@ -1,8 +1,3 @@
-import {
-  applyPriceChange,
-  applyQuantityChange,
-  applyTotalChange,
-} from "./sale-amount.helper";
 import { Product } from "@/interface/product/product";
 import { Sale } from "@/interface/sale/sale";
 import { useProductsStore } from "@/stores/product.store";
@@ -21,6 +16,11 @@ import {
   View,
 } from "react-native";
 import { z } from "zod";
+import {
+  applyPriceChange,
+  applyQuantityChange,
+  applyTotalChange,
+} from "./sale-amount.helper";
 
 interface CreateSaleProps {
   onAddSale: (sales: Sale[]) => void;
@@ -29,15 +29,28 @@ interface CreateSaleProps {
 
 type CartDraft = { productId: string; quantity: number; salePrice: number };
 
-type ItemForm = { productId: string; quantity: string; salePrice: string; totalPrice: string };
+type ItemForm = {
+  productId: string;
+  quantity: string;
+  salePrice: string;
+  totalPrice: string;
+};
 
-const EMPTY_ITEM: ItemForm = { productId: "", quantity: "", salePrice: "", totalPrice: "" };
+const EMPTY_ITEM: ItemForm = {
+  productId: "",
+  quantity: "",
+  salePrice: "",
+  totalPrice: "",
+};
 
 const itemSchema = z.object({
   productId: z.string().min(1, "Veuillez choisir un produit"),
   quantity: z
     .string()
-    .refine((val) => !isNaN(Number(val)) && Number(val) > 0, "Quantité invalide"),
+    .refine(
+      (val) => !isNaN(Number(val)) && Number(val) > 0,
+      "Quantité invalide",
+    ),
   salePrice: z
     .string()
     .refine((val) => !isNaN(Number(val)) && Number(val) > 0, "Prix invalide"),
@@ -59,8 +72,8 @@ const CreateSaleForm: React.FC<CreateSaleProps> = ({ onAddSale, onCancel }) => {
     setFormData((prev) =>
       applyPriceChange(
         { ...prev, productId: product.id },
-        String(product.salePrice ?? "")
-      )
+        String(product.salePrice ?? ""),
+      ),
     );
     setSearch("");
   };
@@ -70,7 +83,10 @@ const CreateSaleForm: React.FC<CreateSaleProps> = ({ onAddSale, onCancel }) => {
       ? `${formData.quantity} × ${formData.salePrice} Ar`
       : "";
 
-  const cartTotal = cartDrafts.reduce((sum, d) => sum + d.quantity * d.salePrice, 0);
+  const cartTotal = cartDrafts.reduce(
+    (sum, d) => sum + d.quantity * d.salePrice,
+    0,
+  );
   const currentItemTotal =
     formData.quantity && formData.salePrice
       ? Number(formData.quantity) * Number(formData.salePrice)
@@ -155,7 +171,8 @@ const CreateSaleForm: React.FC<CreateSaleProps> = ({ onAddSale, onCancel }) => {
       saleDate,
       isCredit,
       clientName: isCredit ? clientName.trim() : "",
-      customerName: !isCredit && clientName.trim() ? clientName.trim() : undefined,
+      customerName:
+        !isCredit && clientName.trim() ? clientName.trim() : undefined,
       groupId,
     }));
 
@@ -194,7 +211,8 @@ const CreateSaleForm: React.FC<CreateSaleProps> = ({ onAddSale, onCancel }) => {
           {cartDrafts.length > 0 && (
             <View style={styles.cartSection}>
               <Text style={styles.cartTitle}>
-                Panier · {cartDrafts.length} article{cartDrafts.length > 1 ? "s" : ""}
+                Panier · {cartDrafts.length} article
+                {cartDrafts.length > 1 ? "s" : ""}
               </Text>
               {cartDrafts.map((draft, i) => {
                 const prod = products?.find((p) => p.id === draft.productId);
@@ -205,7 +223,8 @@ const CreateSaleForm: React.FC<CreateSaleProps> = ({ onAddSale, onCancel }) => {
                         {prod?.name}
                       </Text>
                       <Text style={styles.cartItemSub}>
-                        Qté {draft.quantity} × {draft.salePrice.toLocaleString()} Ar
+                        Qté {draft.quantity} ×{" "}
+                        {draft.salePrice.toLocaleString()} Ar
                       </Text>
                     </View>
                     <Text style={styles.cartItemTotal}>
@@ -265,19 +284,25 @@ const CreateSaleForm: React.FC<CreateSaleProps> = ({ onAddSale, onCancel }) => {
                   keyboardShouldPersistTaps="handled"
                   style={styles.dropdown}
                 >
-                  {(products ?? []).filter((p) =>
-                    p?.name?.toLowerCase().includes(search.toLowerCase())
-                  ).map((item) => (
-                    <TouchableOpacity
-                      key={item.id}
-                      style={styles.dropdownItem}
-                      onPress={() => handleSelectProduct(item)}
-                    >
-                      <Text style={styles.dropdownText}>
-                        {item.name} ({item.quantity} en stock)
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
+                  {(products ?? [])
+                    .filter(
+                      (p) =>
+                        p?.name?.toLowerCase().includes(search.toLowerCase()) ||
+                        p?.keywordSearch
+                          ?.toLowerCase()
+                          .includes(search.toLowerCase()),
+                    )
+                    .map((item) => (
+                      <TouchableOpacity
+                        key={item.id}
+                        style={styles.dropdownItem}
+                        onPress={() => handleSelectProduct(item)}
+                      >
+                        <Text style={styles.dropdownText}>
+                          {item.name} ({item.quantity} en stock)
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
                 </ScrollView>
               )}
             </View>
@@ -323,7 +348,9 @@ const CreateSaleForm: React.FC<CreateSaleProps> = ({ onAddSale, onCancel }) => {
           <Text style={styles.label}>
             {"Total (Ar)"}
             {totalDisplay ? (
-              <Text style={styles.totalFormulaInline}>{" · " + totalDisplay}</Text>
+              <Text style={styles.totalFormulaInline}>
+                {" · " + totalDisplay}
+              </Text>
             ) : null}
           </Text>
           <TextInput
@@ -339,9 +366,18 @@ const CreateSaleForm: React.FC<CreateSaleProps> = ({ onAddSale, onCancel }) => {
 
           {/* Add to cart — visible only when product selected */}
           {selectedProduct && (
-            <TouchableOpacity style={styles.addToCartBtn} onPress={handleAddToCart}>
-              <MaterialIcons name="add-shopping-cart" size={16} color="#2ECC71" />
-              <Text style={styles.addToCartBtnText}>Ajouter un autre produit</Text>
+            <TouchableOpacity
+              style={styles.addToCartBtn}
+              onPress={handleAddToCart}
+            >
+              <MaterialIcons
+                name="add-shopping-cart"
+                size={16}
+                color="#2ECC71"
+              />
+              <Text style={styles.addToCartBtnText}>
+                Ajouter un autre produit
+              </Text>
             </TouchableOpacity>
           )}
 
